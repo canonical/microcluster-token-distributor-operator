@@ -116,7 +116,10 @@ def test_handle_mirror_mirror_hostnames(logger_info):
     )
     with ctx(ctx.on.start(), testing.State(relations=[cluster_relation])) as manager:
         cluster_relation = manager.charm.model.get_relation(charm.CONTROL_RELATION)
-        assert list(cluster_relation.data[manager.charm.unit].keys()) == [
+        # Juju also puts the unit's address keys in the local unit's data, so
+        # only compare the mirror keys.
+        unit_keys = cluster_relation.data[manager.charm.unit].keys()
+        assert [key for key in unit_keys if key.startswith("mirror-")] == [
             "mirror-eridan",
             "mirror-kanaya",
             "mirror-zapano",
